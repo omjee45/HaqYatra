@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HaqYatra — Indian Domestic Flight Delay &amp; Cancellation Rights</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <p class="eyebrow">DGCA CAR Section 3, Series M, Part IV (Rev. 4)</p>
+      <h1>HaqYatra</h1>
+      <p class="pitch">Fog cancelled your flight. See what you can still claim before you accept anything.</p>
+    </header>
+
+    <section class="card" aria-labelledby="demo-heading">
+      <h2 id="demo-heading" class="section-title">Example cases (demo)</h2>
+      <div class="demo-row">
+        <button type="button" class="btn-secondary" data-demo="night-delay">Example: Night delay (cause unknown)</button>
+        <button type="button" class="btn-secondary" data-demo="tech-delay">Example: Long delay (crew/technical)</button>
+        <button type="button" class="btn-secondary" data-demo="last-min-cancel">Example: Cancellation (&lt;24h notice)</button>
+      </div>
+    </section>
+
+    <form id="check-form" class="card" novalidate>
+      <div class="field">
+        <label for="status">What happened?</label>
+        <select id="status" name="status">
+          <option value="delay">Flight delayed</option>
+          <option value="cancellation">Flight cancelled</option>
+        </select>
+      </div>
+
+      <div id="delay-fields" class="group">
+        <div class="field">
+          <label for="delayMinutes">Expected delay (minutes)</label>
+          <input id="delayMinutes" name="delayMinutes" type="number" min="0" inputmode="numeric" placeholder="Leave blank if unknown" />
+        </div>
+        <div class="field">
+          <label for="delayBlockMinutes">Scheduled flight duration (minutes)</label>
+          <input id="delayBlockMinutes" type="number" min="1" inputmode="numeric" placeholder="Leave blank if unknown" />
+        </div>
+        <div class="field">
+          <label for="scheduledDeparture">Scheduled departure time (24h HH:MM)</label>
+          <input id="scheduledDeparture" name="scheduledDeparture" type="time" />
+          <small class="hint">Leave blank if unknown</small>
+        </div>
+        <div class="field">
+          <label for="checkedInOnTime">Did you check in on time?</label>
+          <select id="checkedInOnTime">
+            <option value="unknown">I don't know</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cancel-fields" class="group" hidden>
+        <div class="field">
+          <label for="noticeHours">Hours before departure you were told</label>
+          <input id="noticeHours" name="noticeHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Leave blank if unknown" />
+        </div>
+        <div class="field">
+          <label for="missedConnectionSameTicket">Missed a connection on the same ticket?</label>
+          <select id="missedConnectionSameTicket">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cancelBlockMinutes">Scheduled flight duration (minutes)</label>
+          <input id="cancelBlockMinutes" type="number" min="1" inputmode="numeric" placeholder="Leave blank if unknown" />
+        </div>
+        <div class="field">
+          <label for="oneWayBasicPlusFuel">One-way basic fare + fuel charge in ₹ (optional)</label>
+          <input id="oneWayBasicPlusFuel" type="number" min="0" inputmode="numeric" placeholder="Leave blank if unknown" />
+        </div>
+        <div class="field">
+          <label for="contactProvidedAtBooking">Phone or email given at booking?</label>
+          <select id="contactProvidedAtBooking">
+            <option value="unknown">I don't know</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="atAirportWaiting">Already at airport waiting for alternate?</label>
+          <select id="atAirportWaiting">
+            <option value="unknown">I don't know</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="causeStatus">Reason given by airline</label>
+        <select id="causeStatus" name="causeStatus">
+          <option value="unknown">I don't know</option>
+          <option value="not_extraordinary">Technical, crew, or operational</option>
+          <option value="supported">Weather, ATC, or extraordinary</option>
+          <option value="questionable">Claims extraordinary, seems questionable</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="offeredVoucher">Offered a travel voucher instead of cash?</label>
+        <select id="offeredVoucher">
+          <option value="unknown">I don't know</option>
+          <option value="false">No</option>
+          <option value="true">Yes</option>
+        </select>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary">Check my rights</button>
+      <p id="form-error" class="error" role="alert" hidden></p>
+    </form>
+
+    <section id="results-section" hidden>
+      <div id="cancel-options" class="card" hidden>
+        <h2>Your two options under C2 (3.3.2)</h2>
+        <p class="warn-note">Confirm with the airline before accepting either.</p>
+        <div class="two-col">
+          <div class="col-box">
+            <h3>Option A: Accept alternate flight</h3>
+            <p id="opt-alt-text"></p>
+          </div>
+          <div class="col-box">
+            <h3>Option B: Refund + compensation</h3>
+            <p id="opt-comp-text"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="voucher-note" class="card note-box" hidden>
+        <strong>Voucher rule V1 (3.7.1):</strong>
+        <span id="voucher-note-text"></span>
+      </div>
+
+      <div id="cards" class="cards"></div>
+
+      <section class="card">
+        <div class="email-header">
+          <h2>Claim email template</h2>
+          <button type="button" id="copy-email" class="btn-secondary">Copy</button>
+        </div>
+        <pre id="claim-email" class="email-box"></pre>
+        <p id="copy-status" class="hint" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <p>Information only, not legal advice. Verify details with the airline.</p>
+      <p>
+        <a href="https://www.dgca.gov.in" target="_blank" rel="noopener noreferrer">DGCA CAR Section 3, Series M, Part IV</a>
+        &middot;
+        <a href="https://airsewa.gov.in" target="_blank" rel="noopener noreferrer">AirSewa</a>
+      </p>
+    </footer>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
