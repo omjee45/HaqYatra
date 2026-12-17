@@ -3,162 +3,220 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>HaqYatra — Indian Domestic Flight Delay &amp; Cancellation Rights</title>
+  <title>HaqYatra — Flight Delay &amp; Cancellation Rights</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <header class="topbar">
+    <div class="container">
+      <div class="brand-row">
+        <span class="brand-tag">HAQYATRA</span>
+        <span class="brand-sub">DOMESTIC PASSENGER RIGHTS</span>
+      </div>
+      <h1>Flight cancelled or delayed? Check before you accept.</h1>
+    </div>
+  </header>
+
   <main class="container">
-    <header class="hero">
-      <p class="eyebrow">DGCA CAR Section 3, Series M, Part IV (Rev. 4)</p>
-      <h1>HaqYatra</h1>
-      <p class="pitch">Fog cancelled your flight. See what you can still claim before you accept anything.</p>
-    </header>
-
-    <section class="card" aria-labelledby="demo-heading">
-      <h2 id="demo-heading" class="section-title">Example cases (demo)</h2>
-      <div class="demo-row">
-        <button type="button" class="btn-secondary" data-demo="night-delay">Example: Night delay (cause unknown)</button>
-        <button type="button" class="btn-secondary" data-demo="tech-delay">Example: Long delay (crew/technical)</button>
-        <button type="button" class="btn-secondary" data-demo="last-min-cancel">Example: Cancellation (&lt;24h notice)</button>
+    <section class="flight-board" aria-labelledby="demo-heading">
+      <div class="board-head">
+        <h2 id="demo-heading">EXAMPLE CASES</h2>
+        <span>TAP TO FILL</span>
+      </div>
+      <div class="board-rows">
+        <button type="button" class="board-row" data-demo="night-delay">
+          <span class="flt-code">EX-01</span>
+          <span class="flt-desc">Night delay (7h) · Cause unknown</span>
+          <span class="flt-pill">DELAY</span>
+        </button>
+        <button type="button" class="board-row" data-demo="tech-delay">
+          <span class="flt-code">EX-02</span>
+          <span class="flt-desc">Long delay (3h 20m) · Crew / technical</span>
+          <span class="flt-pill">DELAY</span>
+        </button>
+        <button type="button" class="board-row" data-demo="last-min-cancel">
+          <span class="flt-code">EX-03</span>
+          <span class="flt-desc">Cancelled &lt;24h · Voucher offered</span>
+          <span class="flt-pill">CANCEL</span>
+        </button>
       </div>
     </section>
 
-    <form id="check-form" class="card" novalidate>
-      <div class="field">
-        <label for="status">What happened?</label>
-        <select id="status" name="status">
-          <option value="delay">Flight delayed</option>
-          <option value="cancellation">Flight cancelled</option>
-        </select>
-      </div>
-
-      <div id="delay-fields" class="group">
-        <div class="field">
-          <label for="delayMinutes">Expected delay (minutes)</label>
-          <input id="delayMinutes" name="delayMinutes" type="number" min="0" inputmode="numeric" placeholder="Leave blank if unknown" />
-        </div>
-        <div class="field">
-          <label for="delayBlockMinutes">Scheduled flight duration (minutes)</label>
-          <input id="delayBlockMinutes" type="number" min="1" inputmode="numeric" placeholder="Leave blank if unknown" />
-        </div>
-        <div class="field">
-          <label for="scheduledDeparture">Scheduled departure time (24h HH:MM)</label>
-          <input id="scheduledDeparture" name="scheduledDeparture" type="time" />
-          <small class="hint">Leave blank if unknown</small>
-        </div>
-        <div class="field">
-          <label for="checkedInOnTime">Did you check in on time?</label>
-          <select id="checkedInOnTime">
-            <option value="unknown">I don't know</option>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="cancel-fields" class="group" hidden>
-        <div class="field">
-          <label for="noticeHours">Hours before departure you were told</label>
-          <input id="noticeHours" name="noticeHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Leave blank if unknown" />
-        </div>
-        <div class="field">
-          <label for="missedConnectionSameTicket">Missed a connection on the same ticket?</label>
-          <select id="missedConnectionSameTicket">
-            <option value="false">No</option>
-            <option value="true">Yes</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="cancelBlockMinutes">Scheduled flight duration (minutes)</label>
-          <input id="cancelBlockMinutes" type="number" min="1" inputmode="numeric" placeholder="Leave blank if unknown" />
-        </div>
-        <div class="field">
-          <label for="oneWayBasicPlusFuel">One-way basic fare + fuel charge in ₹ (optional)</label>
-          <input id="oneWayBasicPlusFuel" type="number" min="0" inputmode="numeric" placeholder="Leave blank if unknown" />
-        </div>
-        <div class="field">
-          <label for="contactProvidedAtBooking">Phone or email given at booking?</label>
-          <select id="contactProvidedAtBooking">
-            <option value="unknown">I don't know</option>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="atAirportWaiting">Already at airport waiting for alternate?</label>
-          <select id="atAirportWaiting">
-            <option value="unknown">I don't know</option>
-            <option value="true">Yes</option>
-            <option value="false">No</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="causeStatus">Reason given by airline</label>
-        <select id="causeStatus" name="causeStatus">
-          <option value="unknown">I don't know</option>
-          <option value="not_extraordinary">Technical, crew, or operational</option>
-          <option value="supported">Weather, ATC, or extraordinary</option>
-          <option value="questionable">Claims extraordinary, seems questionable</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="offeredVoucher">Offered a travel voucher instead of cash?</label>
-        <select id="offeredVoucher">
-          <option value="unknown">I don't know</option>
-          <option value="false">No</option>
-          <option value="true">Yes</option>
-        </select>
-      </div>
-
-      <button type="submit" id="submit-btn" class="btn-primary">Check my rights</button>
-      <p id="form-error" class="error" role="alert" hidden></p>
-    </form>
-
-    <section id="results-section" hidden>
-      <div id="cancel-options" class="card" hidden>
-        <h2>Your two options under C2 (3.3.2)</h2>
-        <p class="warn-note">Confirm with the airline before accepting either.</p>
-        <div class="two-col">
-          <div class="col-box">
-            <h3>Option A: Accept alternate flight</h3>
-            <p id="opt-alt-text"></p>
+    <div class="workspace">
+      <form id="check-form" class="panel form-panel" novalidate>
+        <fieldset class="fieldset">
+          <legend>What happened?</legend>
+          <div class="tap-group" data-field="status">
+            <button type="button" class="tap-btn" data-value="delay" aria-pressed="true">Delayed</button>
+            <button type="button" class="tap-btn" data-value="cancellation" aria-pressed="false">Cancelled</button>
           </div>
-          <div class="col-box">
-            <h3>Option B: Refund + compensation</h3>
-            <p id="opt-comp-text"></p>
+        </fieldset>
+
+        <div id="delay-fields">
+          <div class="field">
+            <label for="delayHours">Expected delay</label>
+            <div class="split-inputs">
+              <div class="unit-input">
+                <input id="delayHours" type="number" min="0" inputmode="numeric" placeholder="0" aria-label="Delay hours" />
+                <span>hrs</span>
+              </div>
+              <div class="unit-input">
+                <input id="delayMins" type="number" min="0" max="59" inputmode="numeric" placeholder="0" aria-label="Delay minutes" />
+                <span>min</span>
+              </div>
+            </div>
+            <small class="hint">Leave both blank if unknown</small>
+          </div>
+
+          <div class="field">
+            <label for="delayBlockMinutes">Scheduled flight duration (minutes)</label>
+            <input id="delayBlockMinutes" type="number" min="1" inputmode="numeric" placeholder="e.g. 130 (blank if unknown)" />
+          </div>
+
+          <div class="field">
+            <label for="scheduledDeparture">Scheduled departure time (24h)</label>
+            <input id="scheduledDeparture" type="time" />
+            <small class="hint">Leave blank if unknown</small>
+          </div>
+
+          <fieldset class="fieldset">
+            <legend>Did you check in on time?</legend>
+            <div class="tap-group" data-field="checkedInOnTime">
+              <button type="button" class="tap-btn" data-value="true" aria-pressed="false">Yes</button>
+              <button type="button" class="tap-btn" data-value="false" aria-pressed="false">No</button>
+              <button type="button" class="tap-btn" data-value="unknown" aria-pressed="true">I don't know</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div id="cancel-fields" hidden>
+          <div class="field">
+            <label for="noticeHours">Hours before departure you were told</label>
+            <input id="noticeHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Blank if unknown" />
+          </div>
+
+          <fieldset class="fieldset">
+            <legend>Missed a connection on the same ticket?</legend>
+            <div class="tap-group" data-field="missedConnectionSameTicket">
+              <button type="button" class="tap-btn" data-value="false" aria-pressed="true">No</button>
+              <button type="button" class="tap-btn" data-value="true" aria-pressed="false">Yes</button>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="cancelBlockMinutes">Scheduled flight duration (minutes)</label>
+            <input id="cancelBlockMinutes" type="number" min="1" inputmode="numeric" placeholder="e.g. 95 (blank if unknown)" />
+          </div>
+
+          <div class="field">
+            <label for="oneWayBasicPlusFuel">One-way basic fare + fuel charge in ₹ (optional)</label>
+            <input id="oneWayBasicPlusFuel" type="number" min="0" inputmode="numeric" placeholder="Blank if unknown" />
+          </div>
+
+          <fieldset class="fieldset">
+            <legend>Phone or email given at booking?</legend>
+            <div class="tap-group" data-field="contactProvidedAtBooking">
+              <button type="button" class="tap-btn" data-value="true" aria-pressed="false">Yes</button>
+              <button type="button" class="tap-btn" data-value="false" aria-pressed="false">No</button>
+              <button type="button" class="tap-btn" data-value="unknown" aria-pressed="true">I don't know</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="fieldset">
+            <legend>Already at airport waiting for alternate?</legend>
+            <div class="tap-group" data-field="atAirportWaiting">
+              <button type="button" class="tap-btn" data-value="true" aria-pressed="false">Yes</button>
+              <button type="button" class="tap-btn" data-value="false" aria-pressed="false">No</button>
+              <button type="button" class="tap-btn" data-value="unknown" aria-pressed="true">I don't know</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <fieldset class="fieldset">
+          <legend>Reason given by airline</legend>
+          <div class="tap-group tap-stack" data-field="causeStatus">
+            <button type="button" class="tap-btn" data-value="not_extraordinary" aria-pressed="false">Technical, crew, or operational</button>
+            <button type="button" class="tap-btn" data-value="supported" aria-pressed="false">Weather, ATC, or extraordinary</button>
+            <button type="button" class="tap-btn" data-value="questionable" aria-pressed="false">Claims extraordinary, seems questionable</button>
+            <button type="button" class="tap-btn" data-value="unknown" aria-pressed="true">I don't know</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>Offered a travel voucher instead of cash?</legend>
+          <div class="tap-group" data-field="offeredVoucher">
+            <button type="button" class="tap-btn" data-value="false" aria-pressed="false">No</button>
+            <button type="button" class="tap-btn" data-value="true" aria-pressed="false">Yes</button>
+            <button type="button" class="tap-btn" data-value="unknown" aria-pressed="true">I don't know</button>
+          </div>
+        </fieldset>
+
+        <button type="submit" id="submit-btn" class="btn-primary">Check my rights</button>
+        <p id="form-error" class="error" role="alert" hidden></p>
+      </form>
+
+      <section id="results-section" class="results-col" hidden aria-live="polite">
+        <div class="boarding-pass">
+          <div class="pass-main">
+            <div class="pass-header">
+              <span class="pass-label">PASSENGER RIGHTS SUMMARY</span>
+              <span id="pass-mode" class="pass-badge">DELAY</span>
+            </div>
+
+            <div id="facts-used" class="facts-list"></div>
+
+            <div id="cancel-options" class="cancel-box" hidden>
+              <h2>Your two options under C2 (3.3.2)</h2>
+              <p class="warn-note">Confirm with the airline before accepting either.</p>
+              <div class="two-col">
+                <div class="col-box">
+                  <h3>Option A: Accept alternate flight</h3>
+                  <p id="opt-alt-text"></p>
+                </div>
+                <div class="col-box">
+                  <h3>Option B: Refund + compensation</h3>
+                  <p id="opt-comp-text"></p>
+                </div>
+              </div>
+            </div>
+
+            <div id="voucher-note" class="note-box" hidden>
+              <strong>Voucher rule V1 (3.7.1):</strong>
+              <span id="voucher-note-text"></span>
+            </div>
+          </div>
+
+          <div class="tear-line" aria-hidden="true"></div>
+
+          <div id="pass-stub" class="pass-stub">
+            <div class="stub-head">ENTITLEMENTS STUB</div>
+            <div id="cards" class="stub-cards"></div>
           </div>
         </div>
-      </div>
 
-      <div id="voucher-note" class="card note-box" hidden>
-        <strong>Voucher rule V1 (3.7.1):</strong>
-        <span id="voucher-note-text"></span>
-      </div>
-
-      <div id="cards" class="cards"></div>
-
-      <section class="card">
-        <div class="email-header">
-          <h2>Claim email template</h2>
-          <button type="button" id="copy-email" class="btn-secondary">Copy</button>
-        </div>
-        <pre id="claim-email" class="email-box"></pre>
-        <p id="copy-status" class="hint" aria-live="polite"></p>
+        <section class="panel email-panel">
+          <div class="email-header">
+            <h2>Claim email template</h2>
+            <button type="button" id="copy-email" class="btn-copy">Copy</button>
+          </div>
+          <pre id="claim-email" class="email-box"></pre>
+          <p id="copy-status" class="hint" aria-live="polite"></p>
+        </section>
       </section>
-    </section>
-
-    <footer class="footer">
-      <p>Information only, not legal advice. Verify details with the airline.</p>
-      <p>
-        <a href="https://www.dgca.gov.in" target="_blank" rel="noopener noreferrer">DGCA CAR Section 3, Series M, Part IV</a>
-        &middot;
-        <a href="https://airsewa.gov.in" target="_blank" rel="noopener noreferrer">AirSewa</a>
-      </p>
-    </footer>
+    </div>
   </main>
+
+  <footer class="footer container">
+    <p>Information only, not legal advice. Source: DGCA CAR Section 3, Series M, Part IV, Rev. 4, effective 15 Feb 2023.</p>
+    <p>
+      <a href="https://www.dgca.gov.in" target="_blank" rel="noopener noreferrer">DGCA Rules</a>
+      &middot;
+      <a href="https://airsewa.gov.in" target="_blank" rel="noopener noreferrer">AirSewa</a>
+    </p>
+  </footer>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

@@ -9,10 +9,19 @@ const RULE_META = {
   V1: { title: "Voucher requires signed agreement", para: "DGCA CAR 3.7.1" }
 };
 
+const STATUS_UI = {
+  OWED_ON_FACTS: { label: "Owed", icon: "✓" },
+  MAY_BE_OWED: { label: "May be owed", icon: "?" },
+  MAY_NOT_BE_OWED: { label: "May not be owed", icon: "!" },
+  NOT_OWED: { label: "Not owed", icon: "✕" },
+  UNKNOWN: { label: "Need more facts", icon: "…" }
+};
+
 const DEMOS = {
   "night-delay": {
     status: "delay",
-    delayMinutes: "420",
+    delayHours: "7",
+    delayMins: "0",
     delayBlockMinutes: "130",
     scheduledDeparture: "22:30",
     checkedInOnTime: "true",
@@ -21,7 +30,8 @@ const DEMOS = {
   },
   "tech-delay": {
     status: "delay",
-    delayMinutes: "200",
+    delayHours: "3",
+    delayMins: "20",
     delayBlockMinutes: "180",
     scheduledDeparture: "14:00",
     checkedInOnTime: "true",
@@ -42,39 +52,60 @@ const DEMOS = {
 };
 
 const el = (id) => document.getElementById(id);
-const statusEl = el("status");
-const delayFields = el("delay-fields");
-const cancelFields = el("cancel-fields");
 
-function toggleCaseFields() {
-  const isDelay = statusEl.value === "delay";
-  delayFields.hidden = !isDelay;
-  cancelFields.hidden = isDelay;
+const state = {
+  status: "delay",
+  checkedInOnTime: "unknown",
+  missedConnectionSameTicket: "false",
+  contactProvidedAtBooking: "unknown",
+  atAirportWaiting: "unknown",
+  causeStatus: "unknown",
+  offeredVoucher: "unknown"
+};
+
+function setTapValue(field, value) {
+  state[field] = value;
+  const group = document.querySelector(`.tap-group[data-field="${field}"]`);
+  if (!group) return;
+  group.querySelectorAll(".tap-btn").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.value === value));
+  });
+  if (field === "status") {
+    const isDelay = value === "delay";
+    el("delay-fields").hidden = !isDelay;
+    el("cancel-fields").hidden = isDelay;
+  }
 }
 
-statusEl.addEventListener("change", toggleCaseFields);
+document.querySelectorAll(".tap-group").forEach((group) => {
+  group.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tap-btn");
+    if (!btn) return;
+    setTapValue(group.dataset.field, btn.dataset.value);
+  });
+});
 
 document.querySelectorAll("[data-demo]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const d = DEMOS[btn.dataset.demo];
     if (!d) return;
-    statusEl.value = d.status;
-    toggleCaseFields();
+    setTapValue("status", d.status);
     if (d.status === "delay") {
-      el("delayMinutes").value = d.delayMinutes;
+      el("delayHours").value = d.delayHours;
+      el("delayMins").value = d.delayMins;
       el("delayBlockMinutes").value = d.delayBlockMinutes;
       el("scheduledDeparture").value = d.scheduledDeparture;
-      el("checkedInOnTime").value = d.checkedInOnTime;
+      setTapValue("checkedInOnTime", d.checkedInOnTime);
     } else {
       el("noticeHours").value = d.noticeHours;
-      el("missedConnectionSameTicket").value = d.missedConnectionSameTicket;
+      setTapValue("missedConnectionSameTicket", d.missedConnectionSameTicket);
       el("cancelBlockMinutes").value = d.cancelBlockMinutes;
       el("oneWayBasicPlusFuel").value = d.oneWayBasicPlusFuel;
-      el("contactProvidedAtBooking").value = d.contactProvidedAtBooking;
-      el("atAirportWaiting").value = d.atAirportWaiting;
+      setTapValue("contactProvidedAtBooking", d.contactProvidedAtBooking);
+      setTapValue("atAirportWaiting", d.atAirportWaiting);
     }
-    el("causeStatus").value = d.causeStatus;
-    el("offeredVoucher").value = d.offeredVoucher;
+    setTapValue("causeStatus", d.causeStatus);
+    setTapValue("offeredVoucher", d.offeredVoucher);
     el("form-error").hidden = true;
   });
 });
@@ -86,27 +117,29 @@ function parseNum(id) {
   return Number.isFinite(n) ? n : undefined;
 }
 
-function parseBoolSelect(id) {
-  const v = el(id).value;
-  if (v === "true") return true;
-  if (v === "false") return false;
+function parseBoolState(field) {
+  if (state[field] === "true") return true;
+  if (state[field] === "false") return false;
   return undefined;
 }
 
 function buildPayload() {
   const payload = {
-    status: statusEl.value,
-    causeStatus: el("causeStatus").value
+    status: state.status,
+    causeStatus: state.causeStatus
   };
-  const voucher = parseBoolSelect("offeredVoucher");
+  const voucher = parseBoolState("offeredVoucher");
   if (voucher !== undefined) payload.offeredVoucher = voucher;
 
   if (payload.status === "delay") {
-    const delayMinutes = parseNum("delayMinutes");
+    const hrs = parseNum("delayHours");
+    const mins = parseNum("delayMins");
+    if (hrs !== undefined || mins !== undefined) {
+      payload.delayMinutes = (hrs ?? 0) * 60 + (mins ?? 0);
+    }
     const blockMinutes = parseNum("delayBlockMinutes");
     const dep = el("scheduledDeparture").value.trim();
-    const checkedIn = parseBoolSelect("checkedInOnTime");
-    if (delayMinutes !== undefined) payload.delayMinutes = delayMinutes;
+    const checkedIn = parseBoolState("checkedInOnTime");
     if (blockMinutes !== undefined) payload.blockMinutes = blockMinutes;
     if (dep !== "") payload.scheduledDeparture = dep;
     if (checkedIn !== undefined) payload.checkedInOnTime = checkedIn;
@@ -114,9 +147,9 @@ function buildPayload() {
     const noticeHours = parseNum("noticeHours");
     const blockMinutes = parseNum("cancelBlockMinutes");
     const fare = parseNum("oneWayBasicPlusFuel");
-    const missed = parseBoolSelect("missedConnectionSameTicket");
-    const contact = parseBoolSelect("contactProvidedAtBooking");
-    const waiting = parseBoolSelect("atAirportWaiting");
+    const missed = parseBoolState("missedConnectionSameTicket");
+    const contact = parseBoolState("contactProvidedAtBooking");
+    const waiting = parseBoolState("atAirportWaiting");
     if (noticeHours !== undefined) payload.noticeHours = noticeHours;
     if (blockMinutes !== undefined) payload.blockMinutes = blockMinutes;
     if (fare !== undefined) payload.oneWayBasicPlusFuel = fare;
@@ -129,17 +162,21 @@ function buildPayload() {
 
 function describeFacts(payload) {
   const list = [`Status: ${payload.status}`];
-  if (payload.delayMinutes !== undefined) list.push(`Delay: ${payload.delayMinutes} min`);
+  if (payload.delayMinutes !== undefined) {
+    const h = Math.floor(payload.delayMinutes / 60);
+    const m = payload.delayMinutes % 60;
+    list.push(`Delay: ${h}h ${m}m (${payload.delayMinutes} min)`);
+  }
   if (payload.blockMinutes !== undefined) list.push(`Block time: ${payload.blockMinutes} min`);
   if (payload.scheduledDeparture !== undefined) list.push(`Scheduled departure: ${payload.scheduledDeparture}`);
   if (payload.checkedInOnTime !== undefined) list.push(`Checked in on time: ${payload.checkedInOnTime ? "Yes" : "No"}`);
   if (payload.noticeHours !== undefined) list.push(`Notice: ${payload.noticeHours} h`);
-  if (payload.missedConnectionSameTicket === true) list.push("Missed connection on same ticket: Yes");
+  if (payload.missedConnectionSameTicket === true) list.push("Missed connection (same ticket): Yes");
   if (payload.contactProvidedAtBooking !== undefined) list.push(`Contact at booking: ${payload.contactProvidedAtBooking ? "Yes" : "No"}`);
   if (payload.atAirportWaiting !== undefined) list.push(`Waiting at airport: ${payload.atAirportWaiting ? "Yes" : "No"}`);
   if (payload.oneWayBasicPlusFuel !== undefined) list.push(`Basic fare + fuel: ₹${payload.oneWayBasicPlusFuel}`);
-  list.push(`Cause status: ${payload.causeStatus}`);
-  if (payload.offeredVoucher !== undefined) list.push(`Offered voucher: ${payload.offeredVoucher ? "Yes" : "No"}`);
+  list.push(`Cause: ${payload.causeStatus}`);
+  if (payload.offeredVoucher !== undefined) list.push(`Voucher offered: ${payload.offeredVoucher ? "Yes" : "No"}`);
   return list;
 }
 
@@ -147,8 +184,9 @@ function buildEmail(payload, entitlements) {
   const facts = describeFacts(payload).map((f) => `- ${f}`).join("\n");
   const lines = entitlements.map((e) => {
     const meta = RULE_META[e.id] || { title: e.id, para: "" };
+    const ui = STATUS_UI[e.status] || { label: e.status };
     const amt = e.amountText ? ` (${e.amountText})` : "";
-    return `- ${e.id} (${meta.para}): ${meta.title}${amt} — Status: ${e.status}`;
+    return `- ${e.id} (${meta.para}): ${meta.title}${amt} — ${ui.label}`;
   }).join("\n");
 
   return [
@@ -159,7 +197,7 @@ function buildEmail(payload, entitlements) {
     "My domestic flight was affected under the following confirmed details:",
     facts,
     "",
-    "Based on DGCA CAR Section 3, Series M, Part IV (Rev. 4, 15 Feb 2023), please review the following:",
+    "Based on DGCA CAR Section 3, Series M, Part IV (Rev. 4, 15 Feb 2023), please review:",
     lines,
     "",
     "Please provide the specific cause of this disruption in writing, and confirm the applicable entitlements before I accept any option or voucher.",
@@ -173,6 +211,16 @@ function buildEmail(payload, entitlements) {
 function renderResults(payload, data) {
   const resultsSec = el("results-section");
   resultsSec.hidden = false;
+  el("pass-mode").textContent = payload.status.toUpperCase();
+
+  const factsWrap = el("facts-used");
+  factsWrap.textContent = "";
+  for (const fact of describeFacts(payload)) {
+    const chip = document.createElement("span");
+    chip.className = "fact-chip";
+    chip.textContent = fact;
+    factsWrap.appendChild(chip);
+  }
 
   const c2 = data.entitlements.find((e) => e.id === "C2");
   const c3 = data.entitlements.find((e) => e.id === "C3");
@@ -181,7 +229,8 @@ function renderResults(payload, data) {
     cancelBox.hidden = false;
     el("opt-alt-text").textContent = "Acceptable alternate flight offered by the airline (no C3 cash compensation if you accept).";
     const amt = c3?.amountText ? ` (${c3.amountText})` : "";
-    el("opt-comp-text").textContent = `Full refund plus C3 compensation${amt} — status: ${c3 ? c3.status : "UNKNOWN"}.`;
+    const c3Label = c3 ? (STATUS_UI[c3.status]?.label || c3.status) : "Need more facts";
+    el("opt-comp-text").textContent = `Full refund plus C3 compensation${amt} — ${c3Label}.`;
   } else {
     cancelBox.hidden = true;
   }
@@ -197,60 +246,76 @@ function renderResults(payload, data) {
 
   const cards = el("cards");
   cards.textContent = "";
-  const factsText = describeFacts(payload).join("; ");
 
   for (const ent of data.entitlements) {
     const meta = RULE_META[ent.id] || { title: ent.id, para: "" };
+    const ui = STATUS_UI[ent.status] || { label: ent.status, icon: "?" };
+
     const card = document.createElement("article");
-    card.className = "result-card";
+    card.className = `stub-card st-${ent.status}`;
 
     const top = document.createElement("div");
-    top.className = "card-top";
+    top.className = "stub-top";
 
     const title = document.createElement("strong");
     title.textContent = `${ent.id}: ${meta.title}`;
 
-    const badge = document.createElement("span");
-    badge.className = `badge status-${ent.status}`;
-    badge.textContent = ent.status;
+    const pill = document.createElement("span");
+    pill.className = "status-pill";
+    pill.textContent = `${ui.icon} ${ui.label}`;
 
-    top.append(title, badge);
+    top.append(title, pill);
     card.appendChild(top);
+
+    if (ent.amountText) {
+      const amt = document.createElement("p");
+      amt.className = "amount-big";
+      amt.textContent = ent.amountText;
+      card.appendChild(amt);
+    }
 
     const para = document.createElement("p");
     para.className = "meta";
-    para.textContent = `Rule: ${meta.para}${ent.amountText ? ` | Amount: ${ent.amountText}` : ""}`;
+    para.textContent = meta.para;
     card.appendChild(para);
-
-    const factsP = document.createElement("p");
-    factsP.className = "meta";
-    factsP.textContent = `Facts used: ${factsText}`;
-    card.appendChild(factsP);
 
     const unknowns = [...(ent.missingFacts || [])];
     if ((ent.id === "D1" || ent.id === "D3" || ent.id === "C3") && (payload.causeStatus === "unknown" || payload.causeStatus === "questionable")) {
       unknowns.push(`causeStatus (${payload.causeStatus})`);
     }
     if (ent.id === "C3" && payload.oneWayBasicPlusFuel === undefined && ent.amountText) {
-      unknowns.push("oneWayBasicPlusFuel (exact fare cap)");
+      unknowns.push("oneWayBasicPlusFuel");
     }
-
-    const unkP = document.createElement("p");
-    unkP.className = "meta";
-    unkP.textContent = `Still unknown: ${unknowns.length ? unknowns.join(", ") : "None"}`;
-    card.appendChild(unkP);
+    if (unknowns.length) {
+      const unkP = document.createElement("p");
+      unkP.className = "meta";
+      unkP.textContent = `Still unknown: ${unknowns.join(", ")}`;
+      card.appendChild(unkP);
+    }
 
     cards.appendChild(card);
   }
 
+  const stub = el("pass-stub");
+  stub.classList.remove("animate-in");
+  void stub.offsetWidth;
+  stub.classList.add("animate-in");
+
   el("claim-email").textContent = buildEmail(payload, data.entitlements);
   el("copy-status").textContent = "";
+
+  if (window.matchMedia("(max-width: 899px)").matches) {
+    resultsSec.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
 }
 
 el("check-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const errEl = el("form-error");
+  const btn = el("submit-btn");
   errEl.hidden = true;
+  btn.disabled = true;
+  btn.textContent = "Checking...";
   const payload = buildPayload();
 
   try {
@@ -269,6 +334,9 @@ el("check-form").addEventListener("submit", async (e) => {
   } catch {
     errEl.textContent = "Could not reach the API. Check your connection.";
     errEl.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Check my rights";
   }
 });
 
