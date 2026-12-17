@@ -1,0 +1,11 @@
+{
+  "name": "haqyatra-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@cedar-policy/cedar-wasm": "^4.0.0"
+  }
+}
